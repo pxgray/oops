@@ -6,15 +6,17 @@ type Fish struct{}
 func (f *Fish) Name() string { return "fish" }
 
 func (f *Fish) Alias() string {
-	return `function oops
-    set _cmd (builtin history | head -1)
-    set _output (eval "$_cmd" 2>&1)
-    set _exit $status
-    if test $_exit -eq 0
-        echo "Last command succeeded."
+	return `function _oops_track --on-event fish_postexec
+    set -g _oops_last_cmd $argv[1]
+    set -g _oops_last_exit $status
+end
+
+function oops
+    if test "$_oops_last_exit" -eq 0
+        echo "Last command succeeded." >&2
         return 0
     end
-    set _fix (env OOPS_CMD="$_cmd" OOPS_OUTPUT="$_output" OOPS_EXIT="$_exit" \
+    set _fix (env OOPS_CMD="$_oops_last_cmd" OOPS_EXIT="$_oops_last_exit" \
         OOPS_CWD=(pwd) OOPS_SHELL="fish" command oops run 2>/dev/tty)
     if test -n "$_fix"
         eval "$_fix"

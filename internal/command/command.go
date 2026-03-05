@@ -9,7 +9,6 @@ import (
 // Command represents a failed shell command and its context.
 type Command struct {
 	Script   string
-	Output   string
 	ExitCode int
 	Env      map[string]string
 	Cwd      string
@@ -17,7 +16,7 @@ type Command struct {
 	When     time.Time
 }
 
-// FromEnv reads OOPS_CMD, OOPS_OUTPUT, OOPS_EXIT, OOPS_CWD, OOPS_SHELL from the environment.
+// FromEnv reads OOPS_CMD, OOPS_EXIT, OOPS_CWD, OOPS_SHELL from the environment.
 func FromEnv() *Command {
 	exitCode := 0
 	if v := os.Getenv("OOPS_EXIT"); v != "" {
@@ -42,7 +41,6 @@ func FromEnv() *Command {
 
 	return &Command{
 		Script:   os.Getenv("OOPS_CMD"),
-		Output:   os.Getenv("OOPS_OUTPUT"),
 		ExitCode: exitCode,
 		Env:      env,
 		Cwd:      cwd,

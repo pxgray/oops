@@ -3,7 +3,6 @@ package rules
 import (
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/graypatrick/oops/internal/command"
 )
@@ -14,12 +13,11 @@ func (r *PythonVenvRule) Name() string  { return "python_venv" }
 func (r *PythonVenvRule) Priority() int { return 40 }
 
 func (r *PythonVenvRule) Match(cmd *command.Command) bool {
-	out := cmd.Output
-	if !strings.Contains(out, "ModuleNotFoundError") &&
-		!strings.Contains(out, "No module named") {
+	name := cmd.CommandName()
+	if name != "python" && name != "python3" && name != "python2" {
 		return false
 	}
-	return venvExists(cmd.Cwd)
+	return cmd.ExitCode != 0 && venvExists(cmd.Cwd)
 }
 
 func (r *PythonVenvRule) GetNewCommands(cmd *command.Command) ([]Candidate, error) {

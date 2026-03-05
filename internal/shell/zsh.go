@@ -6,16 +6,23 @@ type Zsh struct{}
 func (z *Zsh) Name() string { return "zsh" }
 
 func (z *Zsh) Alias() string {
-	return `oops() {
-    local _cmd
-    _cmd=$(fc -ln -1)
-    _cmd="${_cmd#"${_cmd%%[![:space:]]*}"}"
-    local _output
-    _output=$(eval "$_cmd" 2>&1)
-    local _exit=$?
-    [ $_exit -eq 0 ] && { echo "Last command succeeded."; return 0; }
+	return `_oops_cmd=""
+_oops_exit=0
+
+_oops_preexec() { _oops_cmd="$1" }
+_oops_precmd()  { _oops_exit=$? }
+
+autoload -Uz add-zsh-hook
+add-zsh-hook preexec _oops_preexec
+add-zsh-hook precmd  _oops_precmd
+
+oops() {
+    if [ "$_oops_exit" -eq 0 ]; then
+        echo "Last command succeeded." >&2
+        return 0
+    fi
     local _fix
-    _fix=$(OOPS_CMD="$_cmd" OOPS_OUTPUT="$_output" OOPS_EXIT="$_exit" \
+    _fix=$(OOPS_CMD="$_oops_cmd" OOPS_EXIT="$_oops_exit" \
         OOPS_CWD="$(pwd)" OOPS_SHELL="zsh" command oops run 2>/dev/tty)
     local _ret=$?
     [ -n "$_fix" ] && eval "$_fix"

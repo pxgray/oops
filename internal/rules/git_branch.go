@@ -14,22 +14,11 @@ func (r *GitBranchRule) Name() string  { return "git_branch" }
 func (r *GitBranchRule) Priority() int { return 30 }
 
 func (r *GitBranchRule) Match(cmd *command.Command) bool {
-	name := cmd.CommandName()
-	if name != "git" {
+	if cmd.CommandName() != "git" || cmd.ExitCode == 0 {
 		return false
 	}
 	args := cmd.Args()
-	if len(args) == 0 {
-		return false
-	}
-	sub := args[0]
-	if sub != "checkout" && sub != "switch" {
-		return false
-	}
-	out := strings.ToLower(cmd.Output)
-	return strings.Contains(out, "did not match") ||
-		strings.Contains(out, "not found") ||
-		strings.Contains(out, "invalid reference")
+	return len(args) >= 2 && (args[0] == "checkout" || args[0] == "switch")
 }
 
 func (r *GitBranchRule) GetNewCommands(cmd *command.Command) ([]Candidate, error) {
@@ -39,15 +28,15 @@ func (r *GitBranchRule) GetNewCommands(cmd *command.Command) ([]Candidate, error
 	}
 	badBranch := args[len(args)-1]
 
-	out, err := exec.Command("git", "-C", cmd.Cwd, "branch", "-a").Output()
+	c := exec.Command("git", "branch", "-a")
+	c.Dir = cmd.Cwd
+	out, err := c.Output()
 	if err != nil {
 		return nil, nil
 	}
 	var branches []string
 	for _, line := range strings.Split(string(out), "\n") {
 		branch := strings.TrimSpace(strings.TrimPrefix(line, "*"))
-		branch = strings.TrimSpace(branch)
-		// strip remote prefix for remotes/origin/X
 		if idx := strings.LastIndex(branch, "/"); idx >= 0 {
 			branch = branch[idx+1:]
 		}

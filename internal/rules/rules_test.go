@@ -6,58 +6,21 @@ import (
 	"github.com/graypatrick/oops/internal/command"
 )
 
-func makeCmd(script, output string, exit int) *command.Command {
+func makeCmd(script string, exit int) *command.Command {
 	return &command.Command{
 		Script:   script,
-		Output:   output,
 		ExitCode: exit,
 		Env:      map[string]string{},
 	}
 }
 
-// --- SudoRule ---
-
-func TestSudoMatch(t *testing.T) {
-	r := &SudoRule{}
-	if !r.Match(makeCmd("cat /etc/shadow", "cat: /etc/shadow: Permission denied", 1)) {
-		t.Error("expected match for permission denied")
-	}
-	if r.Match(makeCmd("sudo cat /etc/shadow", "Permission denied", 1)) {
-		t.Error("should not match when already using sudo")
-	}
-	if r.Match(makeCmd("ls", "", 0)) {
-		t.Error("should not match on success")
-	}
-}
-
-func TestSudoGetNewCommands(t *testing.T) {
-	r := &SudoRule{}
-	cmd := makeCmd("cat /etc/shadow", "Permission denied", 1)
-	candidates, err := r.GetNewCommands(cmd)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(candidates) == 0 {
-		t.Fatal("expected at least one candidate")
-	}
-	if candidates[0].Script != "sudo cat /etc/shadow" {
-		t.Errorf("got %q, want %q", candidates[0].Script, "sudo cat /etc/shadow")
-	}
-}
-
 // --- GitPushUpstreamRule ---
-
-func TestGitPushUpstreamMatch(t *testing.T) {
-	r := &GitPushUpstreamRule{}
-	cmd := makeCmd("git push", "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n", 128)
-	if !r.Match(cmd) {
-		t.Error("expected match for no upstream branch")
-	}
-}
+// Match() calls `git rev-parse @{u}` against the real repo so it cannot be
+// unit-tested with fake command structs; only GetNewCommands is tested here.
 
 func TestGitPushUpstreamGetNewCommands(t *testing.T) {
 	r := &GitPushUpstreamRule{}
-	cmd := makeCmd("git push", "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n", 128)
+	cmd := makeCmd("git push", 128)
 	candidates, err := r.GetNewCommands(cmd)
 	if err != nil {
 		t.Fatal(err)
@@ -65,24 +28,18 @@ func TestGitPushUpstreamGetNewCommands(t *testing.T) {
 	if len(candidates) == 0 {
 		t.Fatal("expected at least one candidate")
 	}
-	if candidates[0].Script != "git push --set-upstream origin main" {
+	if candidates[0].Script != "git push --set-upstream origin HEAD" {
 		t.Errorf("got %q", candidates[0].Script)
 	}
 }
 
 // --- GitCommitAmendRule ---
-
-func TestGitCommitAmendMatch(t *testing.T) {
-	r := &GitCommitAmendRule{}
-	cmd := makeCmd("git commit -m 'fix'", "On branch main\nnothing to commit, working tree clean", 1)
-	if !r.Match(cmd) {
-		t.Error("expected match for nothing to commit")
-	}
-}
+// Match() calls `git status --porcelain` against the real repo so it cannot be
+// unit-tested with fake command structs; only GetNewCommands is tested here.
 
 func TestGitCommitAmendGetNewCommands(t *testing.T) {
 	r := &GitCommitAmendRule{}
-	cmd := makeCmd("git commit -m 'fix'", "nothing to commit", 1)
+	cmd := makeCmd("git commit -m 'fix'", 1)
 	candidates, err := r.GetNewCommands(cmd)
 	if err != nil {
 		t.Fatal(err)
@@ -100,16 +57,17 @@ func TestGitCommitAmendGetNewCommands(t *testing.T) {
 
 func TestCdMkdirMatch(t *testing.T) {
 	r := &CdMkdirRule{}
-	cmd := makeCmd("cd /tmp/nonexistent", "cd: no such file or directory: /tmp/nonexistent", 1)
-	if !r.Match(cmd) {
-		t.Error("expected match for cd no such directory")
+	if !r.Match(makeCmd("cd /tmp/nonexistent", 1)) {
+		t.Error("expected match for cd with non-zero exit")
+	}
+	if r.Match(makeCmd("cd /tmp", 0)) {
+		t.Error("should not match on success")
 	}
 }
 
 func TestCdMkdirGetNewCommands(t *testing.T) {
 	r := &CdMkdirRule{}
-	cmd := makeCmd("cd /tmp/newdir", "no such file or directory", 1)
-	candidates, err := r.GetNewCommands(cmd)
+	candidates, err := r.GetNewCommands(makeCmd("cd /tmp/newdir", 1))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +83,10 @@ func TestCdMkdirGetNewCommands(t *testing.T) {
 // --- isAnagram ---
 
 func TestIsAnagram(t *testing.T) {
-	cases := []struct{ a, b string; want bool }{
+	cases := []struct {
+		a, b string
+		want bool
+	}{
 		{"gti", "git", true},
 		{"git", "gti", true},
 		{"git", "gtf", false},

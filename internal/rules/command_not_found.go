@@ -26,12 +26,7 @@ func (r *CommandNotFoundRule) Name() string     { return "command_not_found" }
 func (r *CommandNotFoundRule) Priority() int    { return 10 }
 
 func (r *CommandNotFoundRule) Match(cmd *command.Command) bool {
-	if cmd.ExitCode == 127 {
-		return true
-	}
-	out := strings.ToLower(cmd.Output)
-	return strings.Contains(out, "command not found") ||
-		strings.Contains(out, "no such file or directory") && cmd.ExitCode != 0
+	return cmd.ExitCode == 127
 }
 
 func (r *CommandNotFoundRule) GetNewCommands(cmd *command.Command) ([]Candidate, error) {

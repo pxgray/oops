@@ -120,7 +120,6 @@ func runFix(_ *cobra.Command, _ []string) error {
 	// Build rule registry
 	reg := rules.NewRegistry(cfg.Rules.Disabled)
 	reg.Register(rules.NewCommandNotFoundRule(pathTree, bkTree, histTree))
-	reg.Register(&rules.SudoRule{})
 	reg.Register(&rules.GitBranchRule{})
 	reg.Register(&rules.GitPushUpstreamRule{})
 	reg.Register(&rules.GitCommitAmendRule{})
@@ -188,7 +187,6 @@ func listRules(_ *cobra.Command, _ []string) error {
 		priority int
 	}{
 		{"command_not_found", 10},
-		{"sudo", 20},
 		{"git_branch", 30},
 		{"git_push_upstream", 30},
 		{"git_commit_amend", 35},

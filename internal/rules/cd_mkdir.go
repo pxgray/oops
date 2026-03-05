@@ -1,10 +1,6 @@
 package rules
 
-import (
-	"strings"
-
-	"github.com/graypatrick/oops/internal/command"
-)
+import "github.com/graypatrick/oops/internal/command"
 
 type CdMkdirRule struct{}
 
@@ -12,12 +8,7 @@ func (r *CdMkdirRule) Name() string  { return "cd_mkdir" }
 func (r *CdMkdirRule) Priority() int { return 40 }
 
 func (r *CdMkdirRule) Match(cmd *command.Command) bool {
-	if cmd.CommandName() != "cd" {
-		return false
-	}
-	out := strings.ToLower(cmd.Output)
-	return strings.Contains(out, "no such file or directory") ||
-		strings.Contains(out, "not a directory")
+	return cmd.CommandName() == "cd" && cmd.ExitCode != 0
 }
 
 func (r *CdMkdirRule) GetNewCommands(cmd *command.Command) ([]Candidate, error) {
