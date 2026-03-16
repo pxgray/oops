@@ -16,8 +16,11 @@ function oops
         echo "Last command succeeded." >&2
         return 0
     end
-    set _fix (env OOPS_CMD="$_oops_last_cmd" OOPS_EXIT="$_oops_last_exit" \
-        OOPS_CWD=(pwd) OOPS_SHELL="fish" command oops run 2>/dev/tty)
+    set -lx OOPS_CMD $_oops_last_cmd
+    set -lx OOPS_EXIT $_oops_last_exit
+    set -lx OOPS_CWD (pwd)
+    set -lx OOPS_SHELL fish
+    set _fix (command oops run 2>/dev/tty)
     if test -n "$_fix"
         eval "$_fix"
     end

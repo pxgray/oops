@@ -65,10 +65,9 @@ func (m model) View() string {
 	sb.WriteString(headerStyle.Render("oops — select a fix:") + "\n\n")
 	for i, c := range m.items {
 		conf := fmt.Sprintf("(%.0f%%)", c.Confidence*100)
-		line := fmt.Sprintf("  %s  %s  %s",
+		line := fmt.Sprintf("  %s  %s",
 			c.Script,
 			confStyle.Render(conf),
-			confStyle.Render("["+c.Source+"]"),
 		)
 		if i == m.cursor {
 			sb.WriteString(selectedStyle.Render("▶ "+line) + "\n")

@@ -5,11 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-go build -o oops ./cmd/oops   # build the binary
-go install ./cmd/oops          # install to $GOPATH/bin
-go test ./...                  # run all tests
+task build                     # build binary to bin/oops
+task install                   # install to $GOPATH/bin
+task test                      # run all tests
 go test ./internal/rules/ -run TestCdMkdir -v   # run a single test
-make build                     # alias for go build
 ```
 
 ## Architecture

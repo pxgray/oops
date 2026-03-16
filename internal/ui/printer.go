@@ -18,7 +18,7 @@ var (
 
 func init() {
 	var err error
-	tty, err = os.OpenFile("/dev/tty", os.O_WRONLY, 0)
+	tty, err = os.OpenFile("/dev/tty", os.O_RDWR, 0)
 	if err != nil {
 		tty = os.Stderr
 	}

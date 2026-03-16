@@ -141,6 +141,15 @@ func runFix(_ *cobra.Command, _ []string) error {
 		candidates = append(candidates, got...)
 	}
 
+	// Remove suggestions identical to the failed command
+	filtered := candidates[:0]
+	for _, c := range candidates {
+		if c.Script != cmd.Script {
+			filtered = append(filtered, c)
+		}
+	}
+	candidates = filtered
+
 	if len(candidates) == 0 {
 		ui.PrintError("no fix found for: " + cmd.Script)
 		return fmt.Errorf("no fix found")
