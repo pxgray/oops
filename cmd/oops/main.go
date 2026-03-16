@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -141,10 +142,11 @@ func runFix(_ *cobra.Command, _ []string) error {
 		candidates = append(candidates, got...)
 	}
 
-	// Remove suggestions identical to the failed command
+	// Remove suggestions identical to the failed command, or that suggest oops itself
 	filtered := candidates[:0]
 	for _, c := range candidates {
-		if c.Script != cmd.Script {
+		fields := strings.Fields(c.Script)
+		if c.Script != cmd.Script && (len(fields) == 0 || fields[0] != "oops") {
 			filtered = append(filtered, c)
 		}
 	}
