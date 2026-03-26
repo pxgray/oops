@@ -2,8 +2,8 @@ package rules
 
 import (
 	"github.com/armon/go-radix"
-	"github.com/graypatrick/oops/internal/command"
-	"github.com/graypatrick/oops/internal/predictor"
+	"github.com/pxgray/oops/internal/command"
+	"github.com/pxgray/oops/internal/predictor"
 )
 
 type HistoryRepeatRule struct {

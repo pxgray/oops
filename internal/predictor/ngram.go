@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/graypatrick/oops/internal/command"
-	"github.com/graypatrick/oops/internal/history"
+	"github.com/pxgray/oops/internal/command"
+	"github.com/pxgray/oops/internal/history"
 )
 
 // NgramModel is a bigram model: prev_cmd_name -> next_cmd -> count.

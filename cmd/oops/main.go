@@ -8,13 +8,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/graypatrick/oops/internal/command"
-	"github.com/graypatrick/oops/internal/config"
-	"github.com/graypatrick/oops/internal/history"
-	"github.com/graypatrick/oops/internal/predictor"
-	"github.com/graypatrick/oops/internal/rules"
-	"github.com/graypatrick/oops/internal/shell"
-	"github.com/graypatrick/oops/internal/ui"
+	"github.com/pxgray/oops/internal/command"
+	"github.com/pxgray/oops/internal/config"
+	"github.com/pxgray/oops/internal/history"
+	"github.com/pxgray/oops/internal/predictor"
+	"github.com/pxgray/oops/internal/rules"
+	"github.com/pxgray/oops/internal/shell"
+	"github.com/pxgray/oops/internal/ui"
 )
 
 func main() {

@@ -3,7 +3,7 @@ package rules
 import (
 	"sort"
 
-	"github.com/graypatrick/oops/internal/command"
+	"github.com/pxgray/oops/internal/command"
 )
 
 // Candidate is a suggested corrected command.

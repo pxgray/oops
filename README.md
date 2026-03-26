@@ -18,13 +18,13 @@ On branch main...
 ### From source
 
 ```bash
-go install github.com/graypatrick/oops/cmd/oops@latest
+go install github.com/pxgray/oops/cmd/oops@latest
 ```
 
 Or clone and build:
 
 ```bash
-git clone https://github.com/graypatrick/oops
+git clone https://github.com/pxgray/oops
 cd oops
 go build -o bin/oops ./cmd/oops   # build to ./bin/oops
 # or

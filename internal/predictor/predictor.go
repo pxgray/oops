@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/graypatrick/oops/internal/command"
+	"github.com/pxgray/oops/internal/command"
 )
 
 // Suggestion is a predicted correction.

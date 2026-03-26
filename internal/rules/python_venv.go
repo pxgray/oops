@@ -4,7 +4,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/graypatrick/oops/internal/command"
+	"github.com/pxgray/oops/internal/command"
 )
 
 type PythonVenvRule struct{}

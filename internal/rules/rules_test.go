@@ -3,7 +3,7 @@ package rules
 import (
 	"testing"
 
-	"github.com/graypatrick/oops/internal/command"
+	"github.com/pxgray/oops/internal/command"
 )
 
 func makeCmd(script string, exit int) *command.Command {

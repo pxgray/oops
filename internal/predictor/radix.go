@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/armon/go-radix"
-	"github.com/graypatrick/oops/internal/history"
+	"github.com/pxgray/oops/internal/history"
 )
 
 // HistoryNode stores frequency and recency data for a history entry.

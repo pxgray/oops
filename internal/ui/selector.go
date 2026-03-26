@@ -6,7 +6,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/graypatrick/oops/internal/rules"
+	"github.com/pxgray/oops/internal/rules"
 )
 
 // Item wraps a Candidate for display.

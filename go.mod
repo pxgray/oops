@@ -1,4 +1,4 @@
-module github.com/graypatrick/oops
+module github.com/pxgray/oops
 
 go 1.25.0
 

@@ -3,7 +3,7 @@ package rules
 import (
 	"os/exec"
 
-	"github.com/graypatrick/oops/internal/command"
+	"github.com/pxgray/oops/internal/command"
 )
 
 type GitPushUpstreamRule struct{}

@@ -1,6 +1,6 @@
 package rules
 
-import "github.com/graypatrick/oops/internal/command"
+import "github.com/pxgray/oops/internal/command"
 
 type CdMkdirRule struct{}
 

@@ -4,8 +4,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/graypatrick/oops/internal/command"
-	"github.com/graypatrick/oops/internal/predictor"
+	"github.com/pxgray/oops/internal/command"
+	"github.com/pxgray/oops/internal/predictor"
 )
 
 type GitBranchRule struct{}
