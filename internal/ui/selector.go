@@ -3,9 +3,9 @@ package ui
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
 	"github.com/graypatrick/oops/internal/rules"
 )
 
@@ -16,24 +16,42 @@ type Item struct {
 
 func (i Item) FilterValue() string { return i.Candidate.Script }
 
+type tickMsg time.Time
+
+func tickCmd() tea.Cmd {
+	return tea.Tick(600*time.Millisecond, func(t time.Time) tea.Msg {
+		return tickMsg(t)
+	})
+}
+
 // model is the bubbletea model for the selector.
 type model struct {
 	items    []rules.Candidate
 	cursor   int
 	selected *rules.Candidate
 	quitting bool
+	blink    bool
 }
 
-var (
-	selectedStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("212")).Bold(true)
-	unselectedStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("240"))
-	confStyle       = lipgloss.NewStyle().Faint(true)
-)
+const barWidth = 8
 
-func (m model) Init() tea.Cmd { return nil }
+func confBar(conf float64, active bool) string {
+	filled := min(int(conf*barWidth+0.5), barWidth)
+	if active {
+		return barOnFilled.Render(strings.Repeat("█", filled)) +
+			barOnEmpty.Render(strings.Repeat("░", barWidth-filled))
+	}
+	return barOffFilled.Render(strings.Repeat("█", filled)) +
+		barOffEmpty.Render(strings.Repeat("░", barWidth-filled))
+}
+
+func (m model) Init() tea.Cmd { return tickCmd() }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tickMsg:
+		m.blink = !m.blink
+		return m, tickCmd()
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "up", "k":
@@ -62,20 +80,39 @@ func (m model) View() string {
 		return ""
 	}
 	var sb strings.Builder
-	sb.WriteString(headerStyle.Render("oops — select a fix:") + "\n\n")
-	for i, c := range m.items {
-		conf := fmt.Sprintf("(%.0f%%)", c.Confidence*100)
-		line := fmt.Sprintf("  %s  %s",
-			c.Script,
-			confStyle.Render(conf),
-		)
-		if i == m.cursor {
-			sb.WriteString(selectedStyle.Render("▶ "+line) + "\n")
-		} else {
-			sb.WriteString(unselectedStyle.Render("  "+line) + "\n")
+
+	arrow := cursorOn
+	if m.blink {
+		arrow = cursorOff
+	}
+
+	// Compute max script width for alignment.
+	maxWidth := 0
+	for _, c := range m.items {
+		if len(c.Script) > maxWidth {
+			maxWidth = len(c.Script)
 		}
 	}
-	sb.WriteString("\n" + dimStyle.Render("↑/↓ navigate · enter select · q quit"))
+
+	for i, c := range m.items {
+		padded := fmt.Sprintf("%-*s", maxWidth, c.Script)
+		bar := confBar(c.Confidence, i == m.cursor)
+		pct := fmt.Sprintf("%3.0f%%", c.Confidence*100)
+		if i == m.cursor {
+			fmt.Fprintf(&sb, " %s  %s  %s %s\n", arrow, activeScriptStyle.Render(padded), bar, pctOnStyle.Render(pct))
+		} else {
+			fmt.Fprintf(&sb, "    %s  %s %s\n", inactiveScriptStyle.Render(padded), bar, pctOffStyle.Render(pct))
+		}
+	}
+
+	sb.WriteString("\n  ")
+	sb.WriteString(keyBadgeStyle.Render("↑/↓") + " " + keyDescStyle.Render("navigate"))
+	sb.WriteString("   ")
+	sb.WriteString(keyBadgeStyle.Render("enter") + " " + keyDescStyle.Render("select"))
+	sb.WriteString("   ")
+	sb.WriteString(keyBadgeStyle.Render("q") + " " + keyDescStyle.Render("quit"))
+	sb.WriteString("\n")
+
 	return sb.String()
 }
 
